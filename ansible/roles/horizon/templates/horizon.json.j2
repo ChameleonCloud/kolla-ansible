@@ -65,5 +65,12 @@
             "owner": "root",
             "perm": "0644"
         }{% endif %}
+    ],
+    "permissions": [
+        {
+            "path": "/var/log/kolla/horizon",
+            "owner": "horizon:kolla",
+            "recurse": true
+        }
     ]
 }
