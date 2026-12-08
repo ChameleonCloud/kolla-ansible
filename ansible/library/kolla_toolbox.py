@@ -16,6 +16,7 @@ import collections
 import io
 import json
 import secrets
+import sys
 import tarfile
 import traceback
 
@@ -246,7 +247,7 @@ def _exec_run(container, cmd, **kwargs):
     return _ExecResult(result.exit_code, result.output)
 
 
-class KollaToolboxWorker():
+class KollaToolboxWorker:
     def __init__(self, module, client, container_errors) -> None:
         self.module = module
         self.client = client
@@ -314,11 +315,11 @@ class KollaToolboxWorker():
         inventory = (
             'localhost'
             ' ansible_connection=local'
-            ' ansible_remote_tmp={pdd}/tmp'
-            ' ansible_local_tmp={pdd}/tmp'
-            ' ansible_local_temp={pdd}/tmp'
-            ' ansible_python_interpreter={python}\n'
-        ).format(pdd=pdd, python=_PYTHON)
+            f' ansible_remote_tmp={pdd}/tmp'
+            f' ansible_local_tmp={pdd}/tmp'
+            f' ansible_local_temp={pdd}/tmp'
+            f' ansible_python_interpreter={_PYTHON}\n'
+        )
 
         kolla_toolbox.put_archive(pdd, _make_tar({
             'inventory/hosts': inventory,
@@ -399,7 +400,12 @@ class KollaToolboxWorker():
             self._push_private_data_dir(kolla_toolbox, pdd, user)
 
             exec_user = user or 'ansible'
-            runner_env = {}
+            # NOTE: The result is read back from job_events, and
+            #       ansible-runner's event callback replaces any result
+            #       longer than MAX_EVENT_RES (700000 by default) with
+            #       an empty dict. Large results such as Ironic node lists
+            #       would be dropped, so lift the limit.
+            runner_env = {'MAX_EVENT_RES': str(sys.maxsize)}
             if exec_user == 'ansible':
                 runner_env['HOME'] = _PDD_BASEDIR
             if self.module._diff:

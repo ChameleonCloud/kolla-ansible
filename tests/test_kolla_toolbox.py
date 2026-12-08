@@ -726,6 +726,21 @@ class TestKollaToolboxWorkerMain(TestKollaToolboxModule):
         env = runner_call.kwargs.get('environment', {})
         self.assertEqual(kolla_toolbox._PDD_BASEDIR, env.get('HOME'))
 
+    def test_runner_exec_lifts_event_result_limit(self):
+        """MAX_EVENT_RES must be lifted so large results are kept.
+
+        ansible-runner replaces any result longer than MAX_EVENT_RES
+        (700000 by default) with an empty dict in job_events.
+        """
+        with mock.patch.object(self.fake_ktbw, '_push_private_data_dir'), \
+             mock.patch.object(self.fake_ktbw, '_parse_runner_result',
+                               return_value={'changed': False}):
+            self.fake_ktbw.main()
+
+        runner_call = self.mock_container.exec_run.call_args_list[1]
+        env = runner_call.kwargs.get('environment', {})
+        self.assertEqual(str(sys.maxsize), env.get('MAX_EVENT_RES'))
+
     def test_runner_exec_uses_explicit_user_param(self):
         """When user='rabbitmq', ansible-runner must exec as 'rabbitmq'."""
         self.mock_ansible_module.params['user'] = 'rabbitmq'
