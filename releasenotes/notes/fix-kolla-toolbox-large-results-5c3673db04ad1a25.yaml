@@ -1,0 +1,9 @@
+---
+fixes:
+  - |
+    Fixes kolla_toolbox returning an empty result and reporting success
+    when the module result was larger than 700000 characters, for example
+    a long list of Ironic nodes during an upgrade. ansible-runner dropped
+    such results from its job events, which kolla_toolbox reads the result
+    from.
+    `LP#2191379 <https://bugs.launchpad.net/kolla-ansible/+bug/2191379>`_
