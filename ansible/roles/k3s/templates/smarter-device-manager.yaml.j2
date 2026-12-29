@@ -83,8 +83,14 @@ spec:
       annotations:
         node.kubernetes.io/bootstrap-checkpoint: "true"
     spec:
-      nodeSelector:
-        smarter-device-manager: enabled
+      # Run on every node except the control plane.
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: node-role.kubernetes.io/control-plane
+                    operator: DoesNotExist
       priorityClassName: "system-node-critical"
       hostname: smarter-device-management
       hostNetwork: true
