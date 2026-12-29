@@ -1,0 +1,14 @@
+# k3s.log mixes klog, logrus and etcd JSON lines. Only the level is extracted.
+# klog timestamps have no year, so records use the time they were read.
+<source>
+  @type tail
+  path /var/log/kolla/k3s/k3s.log
+  pos_file /var/run/fluentd/k3s.pos
+  tag infra.k3s
+  ignore_repeated_permission_error true
+  enable_watch_timer {{ fluentd_enable_watch_timer }}
+  <parse>
+    @type regexp
+    expression /^(?<Payload>(?:(?<log_level>[IWEF])\d{4} |time="[^"]*" level=(?<log_level>\w+) |\{"level":"(?<log_level>\w+)")?.*)$/
+  </parse>
+</source>

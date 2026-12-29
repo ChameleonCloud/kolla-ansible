@@ -15,22 +15,22 @@
   # value gets rewritten twice.
   <replace>
     key level
-    expression /^(alert|crit|critical|emer|emerg|emergency|fatal|panic)$/
+    expression /^(alert|crit|critical|emer|emerg|emergency|f|fatal|panic)$/
     replace critical
   </replace>
   <replace>
     key level
-    expression /^(err|error)$/
+    expression /^(e|err|error)$/
     replace error
   </replace>
   <replace>
     key level
-    expression /^(warn|warning)$/
+    expression /^(w|warn|warning)$/
     replace warn
   </replace>
   <replace>
     key level
-    expression /^(audit|info|information|informational|note|notice)$/
+    expression /^(audit|i|info|information|informational|note|notice)$/
     replace info
   </replace>
   <replace>
